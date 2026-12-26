@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Tik Information Tok</title>
   <meta name="theme-color" content="#0b6b4f">
-  <link rel="icon" type="image/png" href="">
-  <link rel="apple-touch-icon" href="">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <link rel="apple-touch-icon" href="./logo.png">
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tik%20Information%20Tok%22%2C%22short_name%22%3A%22InfoTok%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1411%22%2C%22theme_color%22%3A%22%230b6b4f%22%7D">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;800;900&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -107,7 +107,7 @@
         <button class="ghost sm" id="auth-lang">EN</button>
       </div>
       <div class="brand-hero">
-        <img src="" alt="Tik Information Tok Logo">
+        <img src="./logo.png" alt="Tik Information Tok Logo">
         <div class="brand-wordmark">
           <span class="tik">Tik</span>
           <span class="info">Information</span>
@@ -135,7 +135,7 @@
   <!-- TOP BAR -->
   <header class="topbar" id="topbar" hidden>
     <div class="brand-lockup">
-      <img class="brand-logo-img" src="" alt="Logo">
+      <img class="brand-logo-img" src="./logo.png" alt="Logo">
       <div class="brand-wordmark" style="font-size:0.95rem">
         <span class="tik">Tik</span>
         <span class="info">Info</span>
@@ -153,7 +153,7 @@
   <section id="view-home">
     <div class="feed-top">
       <div class="brand-pill">
-        <img src="" alt="Logo">
+        <img src="./logo.png" alt="Logo">
         <span>InfoTok</span>
       </div>
       <input id="search-q" placeholder="🔍 ቪዲዮ ወይም @ዩዘርኔም...">
@@ -222,7 +222,7 @@
     <div class="card">
       <div class="between">
         <div class="row">
-          <img class="brand-logo-img" src="" alt="Logo" style="width:46px;height:46px;border-radius:14px">
+          <img class="brand-logo-img" src="./logo.png" alt="Logo" style="width:46px;height:46px;border-radius:14px">
           <div>
             <h3 id="prof-user" style="margin:0">@user</h3>
             <small class="muted" id="prof-role">role: user</small>
@@ -705,7 +705,7 @@
       posts.forEach(p => {
         const d = document.createElement('div'); d.className = 'card';
         d.innerHTML = `<strong>@${p.author}</strong><p>${p.body}</p><small class="muted">📎 ${p.src}</small>`;
-        if (p.img) d.innerHTML += `<img src="${p.img}" style="width:100%;border-radius:10px;margin-top:8px">`;
+        if (p.img) d.innerHTML += `<img src="./logo.png" style="width:100%;border-radius:10px;margin-top:8px">`;
         l.append(d);
       });
     }
