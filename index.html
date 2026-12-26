@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="am">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tik Information Tok</title>
+  <meta name="theme-color" content="#0b6b4f">
+  <link rel="icon" type="image/png" href="">
+  <link rel="apple-touch-icon" href="">
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Tik%20Information%20Tok%22%2C%22short_name%22%3A%22InfoTok%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1411%22%2C%22theme_color%22%3A%22%230b6b4f%22%7D">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;800;900&family=Outfit:wght@700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f3f7f5; --card: #ffffff; --ink: #0f241e; --mute: #576d66;
+      --green: #0b6b4f; --green-soft: #e2f2ec; --danger: #c53030; --warn: #b7791f;
+      --on: #ffffff; --border: #d7e2dd; color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1411; --card: #13201b; --ink: #ebf3f0; --mute: #93aba3;
+        --green: #38c196; --green-soft: #17332a; --border: #243830; color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 'Noto Sans Ethiopic', 'Outfit', system-ui, sans-serif; }
+    [hidden] { display: none !important; }
+    button, input, textarea, select { font: inherit; }
+    button { border: 0; border-radius: 12px; padding: 10px 14px; background: var(--green); color: var(--on); font-weight: 600; cursor: pointer; }
+    button.ghost { background: var(--green-soft); color: var(--green); }
+    button.danger { background: var(--danger); color: #fff; }
+    button.sm { padding: 6px 10px; font-size: 12.5px; border-radius: 9px; }
+    input, textarea, select { width: 100%; padding: 11px 12px; margin: 6px 0; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); color: var(--ink); }
+
+    /* Stylized Brand Wordmark: Tik Information Tok */
+    .brand-lockup {
+      display: inline-flex; align-items: center; gap: 8px; line-height: 1;
+    }
+    .brand-logo-img {
+      width: 34px; height: 34px; border-radius: 10px; object-fit: cover;
+      border: 1.5px solid rgba(56,193,150,0.65); box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+    }
+    .brand-wordmark {
+      font-family: 'Outfit', 'Noto Sans Ethiopic', sans-serif;
+      font-weight: 900; letter-spacing: -0.02em; display: inline-flex; align-items: baseline; gap: 4px;
+    }
+    .brand-wordmark .tik { color: #00f2ea; text-shadow: -1.5px 0 #ff0050, 0 0 10px rgba(0,242,234,0.35); }
+    .brand-wordmark .info {
+      background: linear-gradient(90deg, #ffd43b, #38c196);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      font-size: 0.88em;
+    }
+    .brand-wordmark .tok { color: #ff2a6d; text-shadow: 1.5px 0 #00f2ea, 0 0 10px rgba(255,42,109,0.35); }
+    .brand-hero {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; margin-bottom: 10px;
+    }
+    .brand-hero img {
+      width: 96px; height: 96px; border-radius: 24px; object-fit: cover;
+      border: 2px solid #ffd43b; box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+    }
+    .brand-hero .brand-wordmark { font-size: 1.5rem; flex-wrap: wrap; justify-content: center; }
+
+    .topbar { position: fixed; top: 0; left: 0; right: 0; z-index: 15; height: 54px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: var(--card); border-bottom: 1px solid var(--border); }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; background: var(--green-soft); color: var(--green); font-weight: 700; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    main { max-width: 520px; margin: auto; padding: 64px 14px 86px; }
+    #view-home { position: fixed; inset: 0 0 64px 0; background: #000; color: #fff; padding: 0; }
+    .feed-top { position: absolute; top: 10px; left: 12px; right: 12px; z-index: 5; display: flex; gap: 8px; align-items: center; }
+    .feed-top .brand-pill {
+      background: rgba(11,20,17,0.78); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 99px; padding: 4px 10px 4px 5px; display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+    }
+    .feed-top .brand-pill img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; }
+    .feed-top .brand-pill span { font-size: 11.5px; font-weight: 900; color: #fff; }
+    .feed-top input { background: rgba(0,0,0,0.58); color: #fff; border-color: rgba(255,255,255,0.3); margin: 0; padding: 8px 12px; border-radius: 99px; }
+    #feed-container { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; }
+    .video-card { position: relative; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; background: #000; }
+    .video-card video { width: 100%; height: 100%; object-fit: cover; }
+    .video-side { position: absolute; right: 10px; bottom: 88px; display: flex; flex-direction: column; gap: 10px; z-index: 3; }
+    .video-side button { background: rgba(0,0,0,0.58); color: #fff; border-radius: 99px; min-width: 58px; padding: 9px 10px; font-size: 12.5px; }
+    .video-cap { position: absolute; left: 14px; right: 82px; bottom: 18px; z-index: 3; text-shadow: 0 2px 6px rgba(0,0,0,0.9); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .muted { color: var(--mute); font-size: 13px; }
+    .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 40; display: flex; align-items: flex-end; justify-content: center; }
+    .sheet { width: 100%; max-width: 520px; max-height: 78vh; background: var(--card); color: var(--ink); border-radius: 20px 20px 0 0; padding: 14px; display: flex; flex-direction: column; }
+    .sheet-list { overflow-y: auto; flex: 1; margin: 10px 0; }
+    .reply-box { margin-left: 18px; padding-left: 10px; border-left: 2px solid var(--green); margin-top: 6px; }
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; height: 64px; background: var(--card); border-top: 1px solid var(--border); display: flex; }
+    nav.bottom-nav button { flex: 1; background: none; color: var(--mute); border-radius: 0; padding: 6px 2px; font-size: 11.5px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    nav.bottom-nav button.active { color: var(--green); font-weight: 800; }
+    #auth-screen { position: fixed; inset: 0; z-index: 60; background: var(--bg); overflow-y: auto; padding: 24px 16px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; text-align: center; }
+    .stat-box { background: var(--bg); padding: 10px 6px; border-radius: 12px; }
+    .stat-box b { display: block; font-size: 1.05rem; color: var(--green); }
+    .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: #111; color: #fff; padding: 9px 14px; border-radius: 99px; font-size: 13px; z-index: 90; }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen">
+    <div class="card" style="max-width:440px;margin:14px auto">
+      <div class="between" style="margin-bottom:6px">
+        <span class="badge">እንዴት? • Ethiopia</span>
+        <button class="ghost sm" id="auth-lang">EN</button>
+      </div>
+      <div class="brand-hero">
+        <img src="" alt="Tik Information Tok Logo">
+        <div class="brand-wordmark">
+          <span class="tik">Tik</span>
+          <span class="info">Information</span>
+          <span class="tok">Tok</span>
+        </div>
+      </div>
+      <p class="muted" id="auth-sub" style="text-align:center">እውነተኛ መረጃ ብቻ — ለኢትዮጵያ (Discover • Learn • Verify)</p>
+      <div id="mode-badge" class="badge warn" style="margin-bottom:8px;display:inline-block"></div>
+
+      <input id="auth-phone" type="tel" placeholder="ስልክ (09... ወይም 07...)">
+      <input id="auth-user" placeholder="ዩዘርኔም (a-z, 0-9, _ / 3-20)">
+      <input id="auth-email" type="email" placeholder="ኢሜይል (ለነፃ Cloud Auth / Test)">
+      <button id="btn-send-otp" style="width:100%;margin-top:6px">OTP ኮድ ላክ</button>
+
+      <div id="otp-box" hidden style="margin-top:10px">
+        <input id="auth-otp" inputmode="numeric" maxlength="6" placeholder="ባለ 6 አሃዝ ኮድ">
+        <p class="muted" id="otp-timer"></p>
+        <button id="btn-verify-otp" style="width:100%">አረጋግጥና ግባ</button>
+      </div>
+      <p id="auth-msg" class="muted"></p>
+      <small class="muted">ስልክ ቁጥርህ ለሌሎች ተጠቃሚዎች በፍጹም አይታይም።</small>
+    </div>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="topbar" id="topbar" hidden>
+    <div class="brand-lockup">
+      <img class="brand-logo-img" src="" alt="Logo">
+      <div class="brand-wordmark" style="font-size:0.95rem">
+        <span class="tik">Tik</span>
+        <span class="info">Info</span>
+        <span class="tok">Tok</span>
+      </div>
+    </div>
+    <div class="row">
+      <span id="conn-badge" class="badge"></span>
+      <button class="ghost sm" id="btn-notifs">🔔 <span id="notif-count">0</span></button>
+      <button class="ghost sm" id="top-lang">EN</button>
+    </div>
+  </header>
+
+  <!-- HOME FEED -->
+  <section id="view-home">
+    <div class="feed-top">
+      <div class="brand-pill">
+        <img src="" alt="Logo">
+        <span>InfoTok</span>
+      </div>
+      <input id="search-q" placeholder="🔍 ቪዲዮ ወይም @ዩዘርኔም...">
+      <button class="ghost sm" id="home-lang" style="border-radius:99px">EN</button>
+    </div>
+    <div id="feed-container"></div>
+  </section>
+
+  <!-- UPLOAD -->
+  <main id="view-upload" hidden>
+    <div class="card">
+      <h2 style="margin-top:0">አዲስ እውነተኛ መረጃ ጫን</h2>
+      <input id="vid-title" placeholder="ርዕስ (ለምሳሌ: ፋይዳ እንዴት ይወጣል?)">
+      <select id="vid-cat">
+        <option value="gov">መንግስትና አገልግሎት</option>
+        <option value="health">ጤና</option>
+        <option value="tech">ቴክኖሎጂ</option>
+        <option value="edu">ትምህርት</option>
+        <option value="finance">ፋይናንስ</option>
+        <option value="agri">ግብርና</option>
+      </select>
+      <input id="vid-src" placeholder="የመረጃው ምንጭ (ግዴታ)">
+      <input id="vid-file" type="file" accept="video/*">
+      <label class="row" style="margin:8px 0;font-size:13px">
+        <input type="checkbox" id="vid-rules" style="width:auto">
+        <span>መረጃው እውነተኛ ነው፣ የራሴ ነው፣ ደንቡን ተቀብያለሁ።</span>
+      </label>
+      <button id="btn-upload" style="width:100%">ለግምገማ ላክ (Pending Review)</button>
+      <p id="upload-msg" class="muted"></p>
+    </div>
+  </main>
+
+  <!-- POSTS -->
+  <main id="view-posts" hidden>
+    <div class="card">
+      <h2 style="margin-top:0">የጽሁፍና ፎቶ መረጃ</h2>
+      <textarea id="post-body" rows="3" placeholder="እውነተኛ መረጃ..."></textarea>
+      <input id="post-src" placeholder="ምንጭ (ግዴታ)">
+      <input id="post-img" type="file" accept="image/*">
+      <button id="btn-post" style="width:100%">ለጥፍ</button>
+    </div>
+    <div id="posts-list"></div>
+  </main>
+
+  <!-- CHAT -->
+  <main id="view-chat" hidden>
+    <div class="card">
+      <div class="between">
+        <h2 style="margin:0">የግል መልዕክት</h2>
+        <div class="row">
+          <button class="ghost sm" id="btn-block-peer">Block</button>
+          <button class="danger sm" id="btn-report-peer">Report</button>
+        </div>
+      </div>
+      <input id="chat-peer" placeholder="@ዩዘርኔም አስገባ (ስልክ አይታይም)">
+      <div id="chat-list" style="min-height:150px;max-height:48vh;overflow-y:auto;margin:10px 0"></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <input id="chat-text" placeholder="መልዕክት..." style="margin:0">
+        <button id="btn-chat-send">ላክ</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- PROFILE + CREATOR PAYMENTS + ADMIN PANEL -->
+  <main id="view-profile" hidden>
+    <div class="card">
+      <div class="between">
+        <div class="row">
+          <img class="brand-logo-img" src="" alt="Logo" style="width:46px;height:46px;border-radius:14px">
+          <div>
+            <h3 id="prof-user" style="margin:0">@user</h3>
+            <small class="muted" id="prof-role">role: user</small>
+          </div>
+        </div>
+        <button class="ghost sm" id="btn-logout">ውጣ</button>
+      </div>
+      <textarea id="prof-bio" rows="2" placeholder="ስለ እኔ..."></textarea>
+      <div class="stat-grid">
+        <div class="stat-box"><b id="st-followers">0</b><span class="muted">ተከታይ</span></div>
+        <div class="stat-box"><b id="st-views30">0</b><span class="muted">30-ቀን እይታ</span></div>
+        <div class="stat-box"><b id="st-pay">0 ETB</b><span class="muted">ግምታዊ ክፍያ</span></div>
+      </div>
+      <p class="muted" id="elig-status"></p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">የክፍያ ጥያቄ (Telebirr / Bank)</h3>
+      <select id="pay-method">
+        <option value="telebirr">ቴሌብር (Telebirr)</option>
+        <option value="bank">ባንክ (Bank)</option>
+      </select>
+      <input id="pay-acc" placeholder="የቴሌብር ስልክ ወይም የባንክ ሂሳብ ቁጥር">
+      <input id="pay-amount" type="number" placeholder="የሚጠየቅ ብር (ETB)">
+      <button id="btn-req-payout" style="width:100%">የክፍያ ጥያቄ ላክ</button>
+      <p id="pay-msg" class="muted"></p>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div class="card" id="admin-panel">
+      <div class="between">
+        <h3 style="margin:0">አድሚን ፓነል (Admin)</h3>
+        <span class="badge">Moderation & Revenue</span>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="set-rev" type="number" step="0.5" placeholder="የአንተ ገቢ / 1k (default 5 ETB)" style="flex:1">
+        <input id="set-pay" type="number" step="0.5" placeholder="የፈጣሪ ክፍያ / 1k (default 2 ETB)" style="flex:1">
+        <button class="sm" id="btn-save-rates">አስቀምጥ</button>
+      </div>
+      <h4>Pending Videos</h4>
+      <div id="admin-videos"></div>
+      <h4>Open Reports</h4>
+      <div id="admin-reports"></div>
+      <h4>Payout Requests</h4>
+      <div id="admin-payouts"></div>
+    </div>
+
+    <div class="card">
+      <button class="danger" id="btn-delete-acc" style="width:100%">መለያዬን በሙሉ ሰርዝ (Delete Account)</button>
+    </div>
+  </main>
+
+  <!-- COMMENTS & REPLIES BOTTOM SHEET -->
+  <div id="sheet-bg" class="sheet-bg" hidden>
+    <div class="sheet">
+      <div class="between">
+        <strong>ኮሜንቶችና ምላሾች (Replies)</strong>
+        <button class="ghost sm" id="sheet-close">✕</button>
+      </div>
+      <div id="reply-banner" class="badge" hidden style="margin-top:6px"></div>
+      <div id="sheet-list" class="sheet-list"></div>
+      <div class="row" style="flex-wrap:nowrap">
+        <input id="sheet-input" placeholder="ኮሜንት ጻፍ..." style="margin:0">
+        <button id="sheet-send">ላክ</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button data-tab="home" class="active"><span>🏠</span><span>መነሻ</span></button>
+    <button data-tab="upload"><span>➕</span><span>ጫን</span></button>
+    <button data-tab="posts"><span>📝</span><span>ጽሁፍ</span></button>
+    <button data-tab="chat"><span>✉️</span><span>ቻት</span></button>
+    <button data-tab="profile"><span>👤</span><span>መገለጫ</span></button>
+  </nav>
+  <div id="toast" class="toast" hidden></div>
+
+  <script>
+    // =====================================================================
+    // STEP 1: PASTE YOUR SUPABASE CREDENTIALS HERE TO GO LIVE
+    // =====================================================================
+    const SUPABASE_URL = "https://ahspmbwcbvchwfqjoqwq.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_dx71bwPTV29uMvmHwIlwJQ_NPw-lXce";
+    const IS_CLOUD = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase);
+    const sb = IS_CLOUD ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+    const $ = id => document.getElementById(id);
+    const store = {
+      get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+      set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    };
+    const toast = (msg) => {
+      const t = $('toast'); t.textContent = msg; t.hidden = false;
+      clearTimeout(toast._tm); toast._tm = setTimeout(() => t.hidden = true, 2600);
+    };
+
+    const DEVICE_HASH = btoa(navigator.userAgent + '|' + screen.width + 'x' + screen.height).slice(0, 24);
+
+    let lang = store.get('infotok_lang', 'am');
+    let sessionUser = store.get('infotok_session', null);
+    let rates = store.get('infotok_rates', { revPer1k: 5, payPer1k: 2 });
+    let videos = store.get('infotok_videos_meta', []);
+    let posts = store.get('infotok_posts', []);
+    let reports = store.get('infotok_reports', []);
+    let payouts = store.get('infotok_payouts', []);
+    let blocks = store.get('infotok_blocks', []);
+    let notifs = store.get('infotok_notifs', []);
+    let activeVideoId = null, replyToCommentId = null;
+
+    const applyLang = () => {
+      const lbl = lang === 'am' ? 'EN' : 'አማ';
+      ['auth-lang', 'top-lang', 'home-lang'].forEach(id => { if ($(id)) $(id).textContent = lbl; });
+      $('auth-sub').textContent = lang === 'am'
+        ? 'እውነተኛ መረጃ ብቻ — ለኢትዮጵያ (Discover • Learn • Verify)'
+        : 'Factual information only — for Ethiopia (Discover • Learn • Verify)';
+    };
+    ['auth-lang', 'top-lang', 'home-lang'].forEach(id => $(id).onclick = () => {
+      lang = lang === 'am' ? 'en' : 'am'; store.set('infotok_lang', lang); applyLang();
+    });
+    applyLang();
+
+    $('mode-badge').textContent = IS_CLOUD ? '🟢 Cloud Live (Supabase)' : '🟡 Local Demo (Connect Supabase for Anti-Cheat DB)';
+    $('conn-badge').textContent = IS_CLOUD ? 'Live' : 'Demo';
+
+    let otp = '', otpExp = 0, otpTries = 0, otpTimer = null;
+    function syncAuthUI() {
+      $('auth-screen').hidden = Boolean(sessionUser);
+      if (!sessionUser) return;
+      $('prof-user').textContent = '@' + sessionUser.username;
+      $('prof-role').textContent = 'role: ' + (sessionUser.role || 'user');
+      $('prof-bio').value = sessionUser.bio || '';
+      refreshStats();
+      renderAdmin();
+      renderNotifs();
+    }
+
+    $('btn-send-otp').onclick = async () => {
+      const phone = $('auth-phone').value.trim();
+      const username = $('auth-user').value.trim();
+      const email = $('auth-email').value.trim();
+      if (!/^0[79]\d{8}$/.test(phone)) return toast('09... ወይም 07... ስልክ ያስገቡ');
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return toast('ዩዘርኔም 3-20 ፊደል/ቁጥር ይሁን');
+
+      if (IS_CLOUD && email) {
+        const { error } = await sb.auth.signInWithOtp({ email });
+        if (error) return toast(error.message);
+        $('otp-box').hidden = false;
+        $('auth-msg').textContent = 'የማረጋገጫ ኮድ/ሊንክ ወደ ኢሜይልህ ተልኳል።';
+        return;
+      }
+
+      otp = String(Math.floor(100000 + Math.random() * 900000));
+      otpExp = Date.now() + 5 * 60 * 1000;
+      otpTries = 0;
+      $('otp-box').hidden = false;
+      $('auth-msg').textContent = `Demo OTP (SMS አልተላከም): ${otp}`;
+      clearInterval(otpTimer);
+      otpTimer = setInterval(() => {
+        const s = Math.max(0, Math.floor((otpExp - Date.now()) / 1000));
+        $('otp-timer').textContent = `Expires in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+        if (!s) clearInterval(otpTimer);
+      }, 1000);
+    };
+
+    $('btn-verify-otp').onclick = async () => {
+      const code = $('auth-otp').value.trim();
+      const email = $('auth-email').value.trim();
+      if (IS_CLOUD && email) {
+        const { data, error } = await sb.auth.verifyOtp({ email, token: code, type: 'email' });
+        if (error) return toast(error.message);
+        const uid = data.user.id;
+        const uname = $('auth-user').value.trim();
+        await sb.from('profiles').upsert({ id: uid, username: uname, display_name: uname }, { onConflict: 'id' });
+        sessionUser = { id: uid, username: uname, role: 'user', followers: 0, bio: '' };
+        store.set('infotok_session', sessionUser);
+        syncAuthUI();
+        return;
+      }
+      if (Date.now() > otpExp) return toast('ኮዱ ጊዜው አልፏል።');
+      if (++otpTries > 3) return toast('ከ3 ጊዜ በላይ ሞክረሃል። አዲስ ኮድ ላክ።');
+      if (code !== otp) return toast(`ኮዱ ስህተት ነው። ቀሪ: ${3 - otpTries}`);
+      const uname = $('auth-user').value.trim();
+      sessionUser = { id: 'local_' + uname, username: uname, role: 'admin', followers: 0, bio: '' };
+      store.set('infotok_session', sessionUser);
+      clearInterval(otpTimer);
+      syncAuthUI();
+    };
+
+    $('btn-logout').onclick = async () => {
+      if (IS_CLOUD) await sb.auth.signOut();
+      sessionUser = null; store.set('infotok_session', null); syncAuthUI();
+    };
+
+    $('btn-delete-acc').onclick = () => {
+      if (!confirm('መለያህንና መረጃህን በሙሉ መሰረዝ ትፈልጋለህ?')) return;
+      localStorage.clear();
+      location.reload();
+    };
+
+    document.querySelectorAll('.bottom-nav button').forEach(btn => {
+      btn.onclick = () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.bottom-nav button').forEach(b => b.classList.toggle('active', b === btn));
+        ['home', 'upload', 'posts', 'chat', 'profile'].forEach(t => $('view-' + t).hidden = t !== tab);
+        $('topbar').hidden = tab === 'home';
+        if (tab !== 'home') document.querySelectorAll('video').forEach(v => v.pause());
+      };
+    });
+
+    let idb = null;
+    const idbReq = indexedDB.open('infotok_media_v1', 1);
+    idbReq.onupgradeneeded = () => idbReq.result.createObjectStore('blobs', { keyPath: 'id' });
+    idbReq.onsuccess = () => { idb = idbReq.result; renderFeed(); };
+
+    function putBlob(id, blob) {
+      if (!idb) return;
+      idb.transaction('blobs', 'readwrite').objectStore('blobs').put({ id, blob });
+    }
+    function getBlobUrl(id, cb) {
+      if (!idb) return cb('');
+      const r = idb.transaction('blobs').objectStore('blobs').get(id);
+      r.onsuccess = () => cb(r.result?.blob ? URL.createObjectURL(r.result.blob) : '');
+    }
+
+    const watchTimers = new Map();
+    const viewObs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const vid = entry.target;
+        const videoId = vid.dataset.vid;
+        if (entry.intersectionRatio >= 0.65) {
+          vid.play().catch(() => {});
+          if (!watchTimers.has(videoId)) {
+            watchTimers.set(videoId, setTimeout(() => recordValidView(videoId, 6), 5000));
+          }
+        } else {
+          vid.pause();
+          if (watchTimers.has(videoId)) { clearTimeout(watchTimers.get(videoId)); watchTimers.delete(videoId); }
+        }
+      });
+    }, { threshold: [0, 0.65] });
+
+    async function recordValidView(videoId, watchSec) {
+      if (IS_CLOUD) {
+        const { data } = await sb.rpc('record_valid_view', {
+          p_video_id: videoId, p_watch_seconds: watchSec, p_device_hash: DEVICE_HASH
+        });
+        if (data?.counted) { toast('+1 Verified View'); loadCloudVideos(); }
+        return;
+      }
+      const today = new Date().toISOString().slice(0, 10);
+      const key = `view_${videoId}_${today}`;
+      if (localStorage.getItem(key)) return;
+      const v = videos.find(x => x.id === videoId);
+      if (!v || v.status !== 'approved') return;
+      localStorage.setItem(key, '1');
+      v.valid_views = (v.valid_views || 0) + 1;
+      store.set('infotok_videos_meta', videos);
+      refreshStats();
+      toast('+1 Verified View (Demo)');
+    }
+
+    function renderFeed() {
+      const box = $('feed-container');
+      const q = $('search-q').value.trim().toLowerCase();
+      box.replaceChildren();
+      viewObs.disconnect();
+
+      const approved = videos.filter(v => v.status === 'approved' && (v.title + ' ' + v.category + ' ' + v.author).toLowerCase().includes(q));
+      if (!approved.length) {
+        const p = document.createElement('p');
+        p.style.cssText = 'padding:45% 24px;text-align:center;color:#cbd5e1';
+        p.textContent = 'ገና የጸደቀ ቪዲዮ የለም። በ“➕ ጫን” ላክና በአድሚን ፓነል አጽድቅ።';
+        box.append(p);
+        return;
+      }
+
+      approved.forEach(v => {
+        const card = document.createElement('article');
+        card.className = 'video-card';
+        const vid = document.createElement('video');
+        vid.loop = true; vid.playsInline = true; vid.dataset.vid = v.id;
+        vid.onclick = () => vid.paused ? vid.play() : vid.pause();
+        if (v.video_url) vid.src = v.video_url;
+        else getBlobUrl(v.id, url => { vid.src = url; });
+
+        const side = document.createElement('div');
+        side.className = 'video-side';
+
+        const bLike = document.createElement('button');
+        bLike.textContent = (v.liked ? '❤️ ' : '🤍 ') + (v.likes_count || 0);
+        bLike.onclick = () => {
+          v.liked = !v.liked;
+          v.likes_count = Math.max(0, (v.likes_count || 0) + (v.liked ? 1 : -1));
+          store.set('infotok_videos_meta', videos);
+          renderFeed();
+        };
+
+        const bCom = document.createElement('button');
+        bCom.textContent = '💬 ' + (v.comments?.length || 0);
+        bCom.onclick = () => openComments(v.id);
+
+        const bShare = document.createElement('button');
+        bShare.textContent = '↗ ' + (v.shares_count || 0);
+        bShare.onclick = async () => {
+          v.shares_count = (v.shares_count || 0) + 1;
+          store.set('infotok_videos_meta', videos);
+          if (IS_CLOUD) await sb.rpc('increment_video_share', { p_video_id: v.id });
+          const shareText = `Tik Information Tok (እንዴት?) — ${v.title}\nምንጭ: ${v.source_url}\n${location.href}`;
+          if (navigator.share) {
+            try { await navigator.share({ title: v.title, text: shareText, url: location.href }); } catch {}
+          } else {
+            await navigator.clipboard?.writeText(shareText);
+            toast('ሊንኩ ተቀድቷል፤ ለጓደኞችህ ላክ!');
+          }
+          renderFeed();
+        };
+
+        const bRep = document.createElement('button');
+        bRep.textContent = '🚩';
+        bRep.onclick = () => {
+          reports.unshift({ id: 'rep_' + Date.now(), type: 'video', target_id: v.id, reason: 'Fact/Rules report', status: 'open' });
+          store.set('infotok_reports', reports);
+          renderAdmin();
+          toast('ሪፖርት ለአድሚን ተልኳል');
+        };
+
+        side.append(bLike, bCom, bShare, bRep);
+        const cap = document.createElement('div');
+        cap.className = 'video-cap';
+        cap.innerHTML = `<strong>${v.title}</strong><br><small>@${v.author} · 👁 ${v.valid_views || 0} · 📎 ${v.source_url}</small>`;
+        card.append(vid, side, cap);
+        box.append(card);
+        viewObs.observe(vid);
+      });
+    }
+    $('search-q').oninput = renderFeed;
+
+    $('btn-upload').onclick = async () => {
+      if (!sessionUser) return;
+      const title = $('vid-title').value.trim();
+      const src = $('vid-src').value.trim();
+      const file = $('vid-file').files[0];
+      if (!title || !src || !file || !$('vid-rules').checked) {
+        return $('upload-msg').textContent = 'ርዕስ፣ ምንጭ፣ ቪዲዮና የደንብ ስምምነት ግዴታ ነው።';
+      }
+      const id = 'vid_' + Date.now();
+      let videoUrl = '';
+      if (IS_CLOUD) {
+        const path = `${sessionUser.id}/${id}.mp4`;
+        const up = await sb.storage.from('videos').upload(path, file, { upsert: false });
+        if (up.error) return toast(up.error.message);
+        videoUrl = sb.storage.from('videos').getPublicUrl(path).data.publicUrl;
+        await sb.from('videos').insert({
+          user_id: sessionUser.id, title, category: $('vid-cat').value,
+          source_url: src, video_url: videoUrl, status: 'pending'
+        });
+      } else {
+        putBlob(id, file);
+      }
+      videos.unshift({
+        id, author: sessionUser.username, title, category: $('vid-cat').value,
+        source_url: src, video_url: videoUrl, status: 'pending',
+        likes_count: 0, valid_views: 0, shares_count: 0, comments: [], created_at: new Date().toISOString()
+      });
+      store.set('infotok_videos_meta', videos);
+      $('vid-title').value = ''; $('vid-src').value = ''; $('vid-file').value = '';
+      $('upload-msg').textContent = '✅ ለአድሚን ግምገማ ተልኳል (Pending Review)።';
+      renderAdmin();
+    };
+
+    function openComments(videoId) {
+      activeVideoId = videoId;
+      replyToCommentId = null;
+      $('reply-banner').hidden = true;
+      $('sheet-bg').hidden = false;
+      drawComments();
+    }
+    function drawComments() {
+      const v = videos.find(x => x.id === activeVideoId);
+      const list = $('sheet-list');
+      list.replaceChildren();
+      const all = v?.comments || [];
+      all.filter(c => !c.parent_id).forEach(c => {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'padding:8px 0;border-bottom:1px solid var(--border)';
+        const meta = document.createElement('div');
+        meta.className = 'between';
+        meta.innerHTML = `<strong>@${c.author}</strong><span class="muted">${c.body}</span>`;
+        const actions = document.createElement('div');
+        actions.className = 'row'; actions.style.marginTop = '4px';
+
+        const bLike = document.createElement('button');
+        bLike.className = 'ghost sm';
+        bLike.textContent = (c.liked ? '❤️ ' : '🤍 ') + (c.likes_count || 0);
+        bLike.onclick = async () => {
+          if (IS_CLOUD && !String(c.id).startsWith('c_')) {
+            const { data } = await sb.rpc('toggle_comment_like', { p_comment_id: c.id });
+            c.liked = data.liked; c.likes_count = data.likes_count;
+          } else {
+            c.liked = !c.liked;
+            c.likes_count = Math.max(0, (c.likes_count || 0) + (c.liked ? 1 : -1));
+          }
+          store.set('infotok_videos_meta', videos);
+          drawComments();
+        };
+
+        const bReply = document.createElement('button');
+        bReply.className = 'ghost sm';
+        bReply.textContent = '↩ Reply';
+        bReply.onclick = () => {
+          replyToCommentId = c.id;
+          $('reply-banner').hidden = false;
+          $('reply-banner').textContent = `Replying to @${c.author} (✕ cancel)`;
+          $('reply-banner').onclick = () => { replyToCommentId = null; $('reply-banner').hidden = true; };
+          $('sheet-input').focus();
+        };
+
+        actions.append(bLike, bReply);
+        wrap.append(meta, actions);
+
+        all.filter(r => r.parent_id === c.id).forEach(r => {
+          const rb = document.createElement('div');
+          rb.className = 'reply-box';
+          rb.innerHTML = `<strong>@${r.author}</strong> <span class="muted">${r.body}</span>`;
+          wrap.append(rb);
+        });
+        list.append(wrap);
+      });
+    }
+    $('sheet-close').onclick = () => $('sheet-bg').hidden = true;
+    $('sheet-send').onclick = async () => {
+      const body = $('sheet-input').value.trim();
+      const v = videos.find(x => x.id === activeVideoId);
+      if (!body || !v || !sessionUser) return;
+      const isReply = Boolean(replyToCommentId);
+      const comment = {
+        id: 'c_' + Date.now(), parent_id: replyToCommentId,
+        author: sessionUser.username, body, likes_count: 0, liked: false
+      };
+      if (IS_CLOUD) {
+        const { data } = await sb.from('comments').insert({
+          video_id: v.id, user_id: sessionUser.id, parent_id: replyToCommentId, body
+        }).select().single();
+        if (data) comment.id = data.id;
+      }
+      v.comments = v.comments || [];
+      v.comments.push(comment);
+      store.set('infotok_videos_meta', videos);
+      $('sheet-input').value = '';
+      replyToCommentId = null; $('reply-banner').hidden = true;
+      pushNotif(isReply ? 'reply' : 'comment', `@${sessionUser.username}: ${body}`);
+      drawComments();
+      renderFeed();
+    };
+
+    $('btn-post').onclick = () => {
+      const body = $('post-body').value.trim();
+      const src = $('post-src').value.trim();
+      if (!body || !src) return toast('ጽሁፍ እና ምንጭ ግዴታ ነው');
+      const f = $('post-img').files[0];
+      const save = (img) => {
+        posts.unshift({ id: 'p_' + Date.now(), author: sessionUser?.username || 'user', body, src, img, likes: 0, comments: [] });
+        store.set('infotok_posts', posts);
+        $('post-body').value = ''; $('post-src').value = ''; $('post-img').value = '';
+        renderPosts();
+      };
+      if (!f) return save(null);
+      const im = new Image();
+      im.onload = () => {
+        const cv = document.createElement('canvas');
+        const r = Math.min(1, 640 / im.width);
+        cv.width = im.width * r; cv.height = im.height * r;
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        save(cv.toDataURL('image/jpeg', 0.72));
+      };
+      im.src = URL.createObjectURL(f);
+    };
+    function renderPosts() {
+      const l = $('posts-list'); l.replaceChildren();
+      posts.forEach(p => {
+        const d = document.createElement('div'); d.className = 'card';
+        d.innerHTML = `<strong>@${p.author}</strong><p>${p.body}</p><small class="muted">📎 ${p.src}</small>`;
+        if (p.img) d.innerHTML += `<img src="${p.img}" style="width:100%;border-radius:10px;margin-top:8px">`;
+        l.append(d);
+      });
+    }
+
+    let chats = store.get('infotok_chats', {});
+    function renderChat() {
+      const peer = ($('chat-peer').value.trim() || 'general').replace(/^@/, '');
+      const list = $('chat-list'); list.replaceChildren();
+      (chats[peer] || []).forEach(m => {
+        const div = document.createElement('div');
+        div.style.cssText = 'background:var(--green-soft);padding:8px 12px;border-radius:12px;margin:6px 0';
+        div.textContent = m; list.append(div);
+      });
+    }
+    $('chat-peer').oninput = renderChat;
+    $('btn-chat-send').onclick = () => {
+      const peer = ($('chat-peer').value.trim() || 'general').replace(/^@/, '');
+      const txt = $('chat-text').value.trim();
+      if (!txt) return;
+      if (blocks.includes(peer)) return toast('ይህ ተጠቃሚ Blocked ነው');
+      chats[peer] = chats[peer] || [];
+      chats[peer].push(`@${sessionUser?.username || 'me'}: ${txt}`);
+      store.set('infotok_chats', chats);
+      $('chat-text').value = '';
+      pushNotif('message', `New message to @${peer}`);
+      renderChat();
+    };
+    $('btn-block-peer').onclick = () => {
+      const peer = $('chat-peer').value.trim().replace(/^@/, '');
+      if (!peer) return;
+      if (!blocks.includes(peer)) blocks.push(peer);
+      store.set('infotok_blocks', blocks);
+      toast(`@${peer} blocked`);
+    };
+    $('btn-report-peer').onclick = () => {
+      const peer = $('chat-peer').value.trim().replace(/^@/, '');
+      if (!peer) return;
+      reports.unshift({ id: 'rep_' + Date.now(), type: 'user', target_id: peer, reason: 'Chat abuse', status: 'open' });
+      store.set('infotok_reports', reports);
+      renderAdmin();
+      toast('User reported');
+    };
+
+    function pushNotif(type, title) {
+      notifs.unshift({ id: Date.now(), type, title });
+      store.set('infotok_notifs', notifs);
+      renderNotifs();
+    }
+    function renderNotifs() { $('notif-count').textContent = notifs.length; }
+    $('btn-notifs').onclick = () => toast(notifs[0]?.title || 'No notifications');
+
+    function refreshStats() {
+      const myVids = videos.filter(v => v.status === 'approved');
+      const views30 = myVids.reduce((sum, v) => sum + (v.valid_views || 0), 0);
+      const followers = sessionUser?.followers || 0;
+      const eligible = followers >= 500 && views30 >= 100000;
+      const grossPay = Math.floor(views30 / 1000) * rates.payPer1k;
+      const maxByRev = Math.floor(views30 / 1000) * Math.min(rates.payPer1k, rates.revPer1k);
+      const finalPay = Math.min(grossPay, maxByRev);
+
+      $('st-followers').textContent = followers;
+      $('st-views30').textContent = views30.toLocaleString();
+      $('st-pay').textContent = finalPay.toLocaleString() + ' ETB';
+      $('elig-status').textContent = eligible
+        ? `✅ Eligible! Rate: ${rates.payPer1k} ETB/1k (Platform rev guard: ${rates.revPer1k} ETB/1k)`
+        : `⏳ Not yet eligible (Need 500+ followers & 100k+ 30-day views). Rate: ${rates.payPer1k} ETB/1k`;
+    }
+
+    $('btn-req-payout').onclick = () => {
+      const method = $('pay-method').value;
+      const acc = $('pay-acc').value.trim();
+      const amt = Number($('pay-amount').value);
+      if (!acc || !amt || amt <= 0) return toast('ሂሳብና መጠን ያስገቡ');
+      payouts.unshift({ id: 'pay_' + Date.now(), user: sessionUser?.username, method, acc, amt, status: 'pending' });
+      store.set('infotok_payouts', payouts);
+      $('pay-msg').textContent = 'የክፍያ ጥያቄ በአድሚን እንዲጸድቅ ተልኳል።';
+      renderAdmin();
+    };
+
+    $('btn-save-rates').onclick = async () => {
+      const rev = Number($('set-rev').value) || rates.revPer1k;
+      const pay = Number($('set-pay').value) || rates.payPer1k;
+      rates = { revPer1k: rev, payPer1k: pay };
+      store.set('infotok_rates', rates);
+      if (IS_CLOUD) {
+        await sb.from('app_settings').update({ min_revenue_per_1k: rev, creator_pay_per_1k: pay }).eq('id', 1);
+      }
+      refreshStats();
+      toast('Rates updated');
+    };
+
+    function renderAdmin() {
+      const av = $('admin-videos'); av.replaceChildren();
+      videos.filter(v => v.status === 'pending').forEach(v => {
+        const d = document.createElement('div'); d.className = 'between'; d.style.margin = '6px 0';
+        d.innerHTML = `<span>${v.title} <small class="muted">(${v.source_url})</small></span>`;
+        const bOk = document.createElement('button'); bOk.className = 'sm'; bOk.textContent = 'Approve';
+        bOk.onclick = () => { v.status = 'approved'; store.set('infotok_videos_meta', videos); renderAdmin(); renderFeed(); };
+        const bNo = document.createElement('button'); bNo.className = 'danger sm'; bNo.textContent = 'Reject';
+        bNo.onclick = () => { v.status = 'rejected'; store.set('infotok_videos_meta', videos); renderAdmin(); };
+        const row = document.createElement('div'); row.className = 'row'; row.append(bOk, bNo);
+        d.append(row); av.append(d);
+      });
+
+      const ar = $('admin-reports'); ar.replaceChildren();
+      reports.filter(r => r.status === 'open').forEach(r => {
+        const d = document.createElement('div'); d.className = 'between'; d.style.margin = '6px 0';
+        d.innerHTML = `<span>${r.type}: ${r.target_id}</span>`;
+        const b = document.createElement('button'); b.className = 'ghost sm'; b.textContent = 'Resolve';
+        b.onclick = () => { r.status = 'resolved'; store.set('infotok_reports', reports); renderAdmin(); };
+        d.append(b); ar.append(d);
+      });
+
+      const ap = $('admin-payouts'); ap.replaceChildren();
+      payouts.filter(p => p.status === 'pending').forEach(p => {
+        const d = document.createElement('div'); d.className = 'between'; d.style.margin = '6px 0';
+        d.innerHTML = `<span>@${p.user} · ${p.amt} ETB (${p.method})</span>`;
+        const b = document.createElement('button'); b.className = 'sm'; b.textContent = 'Approve';
+        b.onclick = () => { p.status = 'approved'; store.set('infotok_payouts', payouts); renderAdmin(); };
+        d.append(b); ap.append(d);
+      });
+    }
+
+    async function loadCloudVideos() {
+      if (!IS_CLOUD) return;
+      const { data } = await sb.from('videos').select('*').order('created_at', { ascending: false });
+      if (data) { videos = data; store.set('infotok_videos_meta', videos); renderFeed(); renderAdmin(); }
+    }
+
+    syncAuthUI();
+    renderPosts();
+    renderChat();
+    renderFeed();
+    if (IS_CLOUD) loadCloudVideos();
+  </script>
+</body>
+</html>
