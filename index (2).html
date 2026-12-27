@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tik Information Tok</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #eef3f0; margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .card { width: 100%; max-width: 420px; background: #fff; border-radius: 18px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+    .badge { display: inline-block; background: #fff3cd; color: #5c4300; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 14px; }
+    input { width: 100%; box-sizing: border-box; padding: 14px; margin-bottom: 12px; border: 1px solid #d4dcd7; border-radius: 10px; font-size: 15px; background: #f3f7f5; }
+    button { width: 100%; padding: 14px; border: 0; border-radius: 10px; background: #176944; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .msg { margin-top: 12px; font-size: 14px; text-align: center; color: #b42318; }
+    .ok { color: #067647; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">● Cloud Live (Supabase)</div>
+    <h2>Tik Information Tok</h2>
+
+    <div id="step-request">
+      <input id="phone" type="tel" value="0974049004" placeholder="ስልክ ቁጥር" />
+      <input id="username" type="text" value="De_Ra_Sh" placeholder="ዩዘርኔም" />
+      <input id="email" type="email" value="vibeweaverai@gmail.com" placeholder="ኢሜይል" />
+      <button id="send-otp-btn" type="button">OTP ኮድ ላክ</button>
+    </div>
+
+    <div id="step-verify" class="hidden">
+      <input id="otp-code" type="text" inputmode="numeric" placeholder="ወደ ኢሜይል የተላከውን OTP ኮድ ያስገቡ" />
+      <button id="verify-otp-btn" type="button">ኮድ አረጋግጥና ግባ</button>
+    </div>
+
+    <div id="status-msg" class="msg"></div>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://ahspmbwcbvchwfqjoqwq.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_dx71bwPTV29uMvmHwIlwJQ_NPw-lXce";
+    const REDIRECT_URL = "https://broad-unit-67e1.jonman9074.workers.dev";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+
+    const statusEl = document.getElementById("status-msg");
+    const stepReq = document.getElementById("step-request");
+    const stepVer = document.getElementById("step-verify");
+
+    function setMsg(text, ok = false) {
+      statusEl.textContent = text;
+      statusEl.className = ok ? "msg ok" : "msg";
+    }
+
+    document.getElementById("send-otp-btn").addEventListener("click", async () => {
+      const phone = document.getElementById("phone").value.trim();
+      const username = document.getElementById("username").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
+
+      if (!email) return setMsg("እባክዎ ኢሜይል ያስገቡ።");
+
+      setMsg("OTP እየተላከ ነው...", true);
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: REDIRECT_URL,
+          data: { phone, username }
+        }
+      });
+
+      if (error) return setMsg(error.message || "Failed to fetch");
+
+      stepReq.classList.add("hidden");
+      stepVer.classList.remove("hidden");
+      setMsg("OTP ኮድ ወደ ኢሜይልዎ ተልኳል።", true);
+    });
+
+    document.getElementById("verify-otp-btn").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const token = document.getElementById("otp-code").value.trim();
+
+      setMsg("እየተረጋገጠ ነው...", true);
+      const { error } = await supabase.auth.verifyOtp({
+        email,
+        token,
+        type: "email"
+      });
+
+      if (error) return setMsg(error.message || "የተሳሳተ OTP ኮድ ነው።");
+      setMsg("በተሳካ ሁኔታ ገብተዋል!", true);
+    });
+  </script>
+</body>
+</html>
