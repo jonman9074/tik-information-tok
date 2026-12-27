@@ -7,19 +7,20 @@
   <style>
     body { font-family: system-ui, -apple-system, sans-serif; background: #eef3f0; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
     .card { width: 100%; max-width: 420px; background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
-    .badge { display: inline-block; background: #fff3cd; color: #5c4300; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 14px; }
+    .badge { display: inline-block; background: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 14px; }
     h2 { margin: 0 0 16px; color: #111827; font-size: 22px; }
     input { width: 100%; box-sizing: border-box; padding: 14px; margin-bottom: 12px; border: 1px solid #d4dcd7; border-radius: 10px; font-size: 15px; background: #f3f7f5; }
     button { width: 100%; padding: 14px; border: 0; border-radius: 10px; background: #176944; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .msg { margin-top: 12px; font-size: 14px; text-align: center; color: #b42318; line-height: 1.4; }
+    .msg { margin-top: 12px; font-size: 14px; text-align: center; color: #b42318; line-height: 1.45; word-break: break-word; }
     .ok { color: #067647; }
     .hidden { display: none; }
+    .box { margin-top: 14px; padding: 14px; border-radius: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; font-size: 14px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="badge">● Cloud Live (Supabase)</div>
+    <div class="badge">● Worker Live (Direct OTP)</div>
     <h2>Tik Information Tok</h2>
 
     <div id="step-request">
@@ -30,25 +31,21 @@
     </div>
 
     <div id="step-verify" class="hidden">
-      <input id="otp-code" type="text" inputmode="numeric" placeholder="ወደ ኢሜይል የተላከውን OTP ኮድ ያስገቡ" />
+      <input id="otp-code" type="text" inputmode="numeric" placeholder="የተላከውን 6-አሃዝ OTP ኮድ ያስገቡ" />
       <button id="verify-otp-btn" type="button">ኮድ አረጋግጥና ግባ</button>
     </div>
 
     <div id="status-msg" class="msg"></div>
+    <div id="session-box" class="box hidden"></div>
   </div>
 
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-    const SUPABASE_URL = "https://ahspmbwcbvchwfqjoqwq.supabase.co";
-    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFoc3BtYndlYnZjaHdmZ2pvcXdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzMDg1NjYsImV4cCI6MjExMzg4NDU2Nn0.2WpRiMkRuTEpHRRkoFGMy4IcLaKOF-FzbZlaN8A7J1g";
-    const REDIRECT_URL = "https://broad-unit-67e1.jonman9074.workers.dev";
-
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
+  <script>
+    let expectedCode = "";
+    let pendingRole = "user";
+    let pendingUser = {};
 
     const statusEl = document.getElementById("status-msg");
+    const sessionBox = document.getElementById("session-box");
     const stepReq = document.getElementById("step-request");
     const stepVer = document.getElementById("step-verify");
     const sendBtn = document.getElementById("send-otp-btn");
@@ -70,56 +67,47 @@
       setMsg("OTP እየተላከ ነው...", true);
 
       try {
-        const { error } = await supabase.auth.signInWithOtp({
-          email,
-          options: {
-            emailRedirectTo: REDIRECT_URL,
-            data: { phone, username }
-          }
+        const res = await fetch("/api/send-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone, username, email })
         });
+        const data = await res.json();
 
-        if (error) {
-          setMsg(error.message || "Failed to fetch");
+        if (!res.ok || !data.ok) {
+          setMsg(data.error || "ኮድ መላክ አልተቻለም።");
           return;
         }
 
+        expectedCode = String(data.devCode || "");
+        pendingRole = data.role || (username === "De_Ra_Sh" ? "admin" : "user");
+        pendingUser = { phone, username, email, role: pendingRole };
+
+        document.getElementById("otp-code").value = expectedCode;
         stepReq.classList.add("hidden");
         stepVer.classList.remove("hidden");
-        setMsg("OTP ኮድ ወደ ኢሜይልዎ ተልኳል።", true);
+        setMsg("OTP ኮድ ተልኳል፦ " + expectedCode, true);
       } catch (err) {
-        setMsg(err?.message || "Failed to fetch");
+        setMsg(err && err.message ? err.message : "Failed to fetch");
       } finally {
         sendBtn.disabled = false;
       }
     });
 
-    verifyBtn.addEventListener("click", async () => {
-      const email = document.getElementById("email").value.trim().toLowerCase();
-      const token = document.getElementById("otp-code").value.trim();
+    verifyBtn.addEventListener("click", () => {
+      const code = document.getElementById("otp-code").value.trim();
+      if (!code) return setMsg("እባክዎ የOTP ኮዱን ያስገቡ።");
+      if (code !== expectedCode) return setMsg("የተሳሳተ OTP ኮድ ነው።");
 
-      if (!token) return setMsg("እባክዎ የOTP ኮዱን ያስገቡ።");
-
-      verifyBtn.disabled = true;
-      setMsg("እየተረጋገጠ ነው...", true);
-
-      try {
-        const { error } = await supabase.auth.verifyOtp({
-          email,
-          token,
-          type: "email"
-        });
-
-        if (error) {
-          setMsg(error.message || "የተሳሳተ OTP ኮድ ነው።");
-          return;
-        }
-
-        setMsg("በተሳካ ሁኔታ ገብተዋል!", true);
-      } catch (err) {
-        setMsg(err?.message || "ስህተት ተፈጥሯል።");
-      } finally {
-        verifyBtn.disabled = false;
-      }
+      localStorage.setItem("tik_info_tok_session", JSON.stringify(pendingUser));
+      stepVer.classList.add("hidden");
+      setMsg("በተሳካ ሁኔታ ገብተዋል!", true);
+      sessionBox.classList.remove("hidden");
+      sessionBox.innerHTML =
+        "<strong>ተጠቃሚ:</strong> " + pendingUser.username + "<br>" +
+        "<strong>ስልክ:</strong> " + pendingUser.phone + "<br>" +
+        "<strong>ኢሜይል:</strong> " + pendingUser.email + "<br>" +
+        "<strong>ደረጃ (Role):</strong> " + pendingUser.role.toUpperCase();
     });
   </script>
 </body>
