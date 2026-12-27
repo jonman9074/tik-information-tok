@@ -5,250 +5,122 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tik Information Tok</title>
   <style>
-    :root { --bg: #eef3f0; --card: #fff; --brand: #176944; --soft: #f3f7f5; --border: #d4dcd7; --text: #111827; --muted: #52606d; }
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); margin: 0; padding: 16px; color: var(--text); }
-    .wrap { max-width: 560px; margin: 0 auto; }
-    .card { background: var(--card); border-radius: 18px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.08); margin-bottom: 14px; }
-    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-    .badge { display: inline-block; background: #dcfce7; color: #166534; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .badge.admin { background: #fef3c7; color: #92400e; }
-    h1, h2, h3 { margin: 0 0 10px; }
-    input, textarea { width: 100%; padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 15px; background: var(--soft); font-family: inherit; }
-    textarea { min-height: 86px; resize: vertical; }
-    button { padding: 12px 16px; border: 0; border-radius: 10px; background: var(--brand); color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
-    button.full { width: 100%; }
-    button.secondary { background: #e5e7eb; color: #111827; }
-    button.danger { background: #b42318; padding: 7px 11px; font-size: 13px; }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    .msg { margin-top: 10px; font-size: 14px; text-align: center; color: #b42318; }
-    .msg.ok { color: #067647; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: #eef3f0; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; box-sizing: border-box; }
+    .card { width: 100%; max-width: 420px; background: #fff; border-radius: 18px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+    .badge { display: inline-block; background: #fff3cd; color: #5c4300; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 14px; }
+    h2 { margin: 0 0 16px; color: #111827; font-size: 22px; }
+    input { width: 100%; box-sizing: border-box; padding: 14px; margin-bottom: 12px; border: 1px solid #d4dcd7; border-radius: 10px; font-size: 15px; background: #f3f7f5; }
+    button { width: 100%; padding: 14px; border: 0; border-radius: 10px; background: #176944; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg { margin-top: 12px; font-size: 14px; text-align: center; color: #b42318; line-height: 1.4; }
+    .ok { color: #067647; }
     .hidden { display: none; }
-    .post { border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; background: #fafcfb; }
-    .post-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-    .tabs button { flex: 1; }
-    .tabs button.inactive { background: #e5e7eb; color: #111827; }
-    .member { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--soft); margin-bottom: 8px; font-size: 14px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div id="auth-view" class="card">
-      <div class="badge">● Tik Information Tok</div>
-      <h2>መግቢያ / አዲስ ምዝገባ</h2>
-      <div id="step-request">
-        <input id="phone" type="tel" placeholder="ስልክ ቁጥር (ምሳሌ 0974049004)" />
-        <input id="username" type="text" placeholder="ዩዘርኔም (ለአድሚን: De_Ra_Sh)" />
-        <input id="email" type="email" placeholder="ኢሜይል" />
-        <button id="send-otp-btn" class="full" type="button">OTP ኮድ ላክ</button>
-      </div>
-      <div id="step-verify" class="hidden">
-        <input id="otp-code" type="text" inputmode="numeric" placeholder="6-አሃዝ OTP ኮድ" />
-        <button id="verify-otp-btn" class="full" type="button">ኮድ አረጋግጥና አፑን ክፈት</button>
-        <button id="back-btn" class="full secondary" style="margin-top:8px" type="button">ተመለስ</button>
-      </div>
-      <div id="auth-msg" class="msg"></div>
+  <div class="card">
+    <div class="badge">● Cloud Live (Supabase)</div>
+    <h2>Tik Information Tok</h2>
+
+    <div id="step-request">
+      <input id="phone" type="tel" value="0974049004" placeholder="ስልክ ቁጥር" />
+      <input id="username" type="text" value="De_Ra_Sh" placeholder="ዩዘርኔም" />
+      <input id="email" type="email" value="vibeweaverai@gmail.com" placeholder="ኢሜይል" />
+      <button id="send-otp-btn" type="button">OTP ኮድ ላክ</button>
     </div>
 
-    <div id="app-view" class="hidden">
-      <div class="card">
-        <div class="top">
-          <div>
-            <span id="role-badge" class="badge">USER</span>
-            <h1 id="welcome-title" style="font-size:20px;margin-top:6px;">Tik Information Tok</h1>
-            <div id="user-meta" style="font-size:13px;color:var(--muted);"></div>
-          </div>
-          <button id="logout-btn" class="secondary" type="button">ውጣ</button>
-        </div>
-        <div class="tabs">
-          <button id="tab-feed" type="button">መረጃ / ፊድ</button>
-          <button id="tab-admin" class="inactive hidden" type="button">አድሚን ፓነል</button>
-          <button id="tab-members" class="inactive" type="button">ተመዝጋቢዎች</button>
-        </div>
-      </div>
-
-      <div id="panel-feed" class="card">
-        <h3>የቅርብ ጊዜ መረጃዎች</h3>
-        <div id="posts-list"></div>
-      </div>
-
-      <div id="panel-admin" class="card hidden">
-        <h3>አዲስ መረጃ ልቀቅ</h3>
-        <input id="post-title" type="text" placeholder="ርዕስ" />
-        <textarea id="post-body" placeholder="የመረጃው ዝርዝር..."></textarea>
-        <button id="publish-btn" class="full" type="button">ለተጠቃሚዎች አሰራጭ</button>
-      </div>
-
-      <div id="panel-members" class="card hidden">
-        <h3>የተመዘገቡ አባላት</h3>
-        <div id="members-list"></div>
-      </div>
+    <div id="step-verify" class="hidden">
+      <input id="otp-code" type="text" inputmode="numeric" placeholder="ወደ ኢሜይል የተላከውን OTP ኮድ ያስገቡ" />
+      <button id="verify-otp-btn" type="button">ኮድ አረጋግጥና ግባ</button>
     </div>
+
+    <div id="status-msg" class="msg"></div>
   </div>
 
-  <script>
-    const KEYS = {
-      session: "tit_session_v1",
-      posts: "tit_posts_v1",
-      members: "tit_members_v1"
-    };
-    let expectedCode = "";
-    let draftUser = null;
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    const $ = (id) => document.getElementById(id);
-    const load = (k, fallback) => { try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; } };
-    const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+    const SUPABASE_URL = "https://ahspmbwcbvchwfqjoqwq.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_dx71bwPTV29uMvmHwIlwJQ_NPw-lXce";
+    const REDIRECT_URL = "https://broad-unit-67e1.jonman9074.workers.dev";
 
-    function ensureSeedPosts() {
-      const existing = load(KEYS.posts, null);
-      if (!existing) {
-        save(KEYS.posts, [
-          { id: Date.now(), title: "እንኳን ወደ Tik Information Tok በደህና መጡ", body: "የመግቢያና የምዝገባ ስርዓት ተከፍቷል። አዲስ ተጠቃሚዎች በOTP መመዝገብ ይችላሉ።", author: "De_Ra_Sh", time: new Date().toLocaleString() }
-        ]);
-      }
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+
+    const statusEl = document.getElementById("status-msg");
+    const stepReq = document.getElementById("step-request");
+    const stepVer = document.getElementById("step-verify");
+    const sendBtn = document.getElementById("send-otp-btn");
+    const verifyBtn = document.getElementById("verify-otp-btn");
+
+    function setMsg(text, ok = false) {
+      statusEl.textContent = text;
+      statusEl.className = ok ? "msg ok" : "msg";
     }
 
-    function setAuthMsg(text, ok = false) {
-      $("auth-msg").textContent = text;
-      $("auth-msg").className = ok ? "msg ok" : "msg";
-    }
+    sendBtn.addEventListener("click", async () => {
+      const phone = document.getElementById("phone").value.trim();
+      const username = document.getElementById("username").value.trim();
+      const email = document.getElementById("email").value.trim().toLowerCase();
 
-    $("send-otp-btn").addEventListener("click", async () => {
-      const phone = $("phone").value.trim();
-      const username = $("username").value.trim();
-      const email = $("email").value.trim().toLowerCase();
-      if (!username || !email) return setAuthMsg("ዩዘርኔም እና ኢሜይል ያስገቡ።");
+      if (!email) return setMsg("እባክዎ ኢሜይል ያስገቡ።");
 
-      $("send-otp-btn").disabled = true;
-      setAuthMsg("OTP እየተላከ ነው...", true);
-      let role = username === "De_Ra_Sh" ? "admin" : "user";
-      let code = String(Math.floor(100000 + Math.random() * 900000));
+      sendBtn.disabled = true;
+      setMsg("OTP እየተላከ ነው...", true);
 
       try {
-        const res = await fetch("/api/send-otp", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone, username, email })
-        });
-        const raw = await res.text();
-        if (raw && raw.trim()) {
-          const data = JSON.parse(raw);
-          if (data && data.ok && data.devCode) {
-            code = String(data.devCode);
-            role = data.role || role;
+        const { error } = await supabase.auth.signInWithOtp({
+          email,
+          options: {
+            emailRedirectTo: REDIRECT_URL,
+            data: { phone, username }
           }
+        });
+
+        if (error) {
+          setMsg(error.message || "Failed to fetch");
+          return;
         }
-      } catch (_) {}
 
-      expectedCode = code;
-      draftUser = { phone, username, email, role, joinedAt: new Date().toLocaleDateString() };
-      $("otp-code").value = code;
-      $("step-request").classList.add("hidden");
-      $("step-verify").classList.remove("hidden");
-      setAuthMsg("OTP ኮድ፦ " + code, true);
-      $("send-otp-btn").disabled = false;
+        stepReq.classList.add("hidden");
+        stepVer.classList.remove("hidden");
+        setMsg("OTP ኮድ ወደ ኢሜይልዎ ተልኳል።", true);
+      } catch (err) {
+        setMsg(err?.message || "Failed to fetch");
+      } finally {
+        sendBtn.disabled = false;
+      }
     });
 
-    $("back-btn").addEventListener("click", () => {
-      $("step-verify").classList.add("hidden");
-      $("step-request").classList.remove("hidden");
-      setAuthMsg("");
+    verifyBtn.addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const token = document.getElementById("otp-code").value.trim();
+
+      if (!token) return setMsg("እባክዎ የOTP ኮዱን ያስገቡ።");
+
+      verifyBtn.disabled = true;
+      setMsg("እየተረጋገጠ ነው...", true);
+
+      try {
+        const { error } = await supabase.auth.verifyOtp({
+          email,
+          token,
+          type: "email"
+        });
+
+        if (error) {
+          setMsg(error.message || "የተሳሳተ OTP ኮድ ነው።");
+          return;
+        }
+
+        setMsg("በተሳካ ሁኔታ ገብተዋል!", true);
+      } catch (err) {
+        setMsg(err?.message || "ስህተት ተፈጥሯል።");
+      } finally {
+        verifyBtn.disabled = false;
+      }
     });
-
-    $("verify-otp-btn").addEventListener("click", () => {
-      if ($("otp-code").value.trim() !== expectedCode) return setAuthMsg("የተሳሳተ ኮድ ነው።");
-      const members = load(KEYS.members, []);
-      const idx = members.findIndex((m) => m.email === draftUser.email || m.username === draftUser.username);
-      if (idx >= 0) members[idx] = draftUser; else members.unshift(draftUser);
-      save(KEYS.members, members);
-      save(KEYS.session, draftUser);
-      renderApp();
-    });
-
-    $("logout-btn").addEventListener("click", () => {
-      localStorage.removeItem(KEYS.session);
-      $("app-view").classList.add("hidden");
-      $("auth-view").classList.remove("hidden");
-      $("step-verify").classList.add("hidden");
-      $("step-request").classList.remove("hidden");
-      setAuthMsg("");
-    });
-
-    function switchTab(tab) {
-      ["feed", "admin", "members"].forEach((t) => {
-        $("panel-" + t).classList.toggle("hidden", t !== tab);
-        const btn = $("tab-" + t);
-        if (btn) btn.classList.toggle("inactive", t !== tab);
-      });
-    }
-
-    $("tab-feed").addEventListener("click", () => switchTab("feed"));
-    $("tab-admin").addEventListener("click", () => switchTab("admin"));
-    $("tab-members").addEventListener("click", () => switchTab("members"));
-
-    $("publish-btn").addEventListener("click", () => {
-      const session = load(KEYS.session, null);
-      if (!session || session.role !== "admin") return;
-      const title = $("post-title").value.trim();
-      const body = $("post-body").value.trim();
-      if (!title || !body) return;
-      const posts = load(KEYS.posts, []);
-      posts.unshift({ id: Date.now(), title, body, author: session.username, time: new Date().toLocaleString() });
-      save(KEYS.posts, posts);
-      $("post-title").value = "";
-      $("post-body").value = "";
-      renderPosts(true);
-      switchTab("feed");
-    });
-
-    function renderPosts(isAdmin) {
-      const posts = load(KEYS.posts, []);
-      $("posts-list").innerHTML = posts.length ? posts.map((p) => `
-        <div class="post">
-          <div class="post-meta"><span>${p.author}</span><span>${p.time}</span></div>
-          <strong>${p.title}</strong>
-          <p style="margin:6px 0 0;line-height:1.45;">${p.body}</p>
-          ${isAdmin ? `<div style="margin-top:8px"><button class="danger" onclick="deletePost(${p.id})">አጥፋ</button></div>` : ""}
-        </div>
-      `).join("") : "<p>ምንም መረጃ የለም።</p>";
-    }
-
-    window.deletePost = (id) => {
-      const session = load(KEYS.session, null);
-      if (!session || session.role !== "admin") return;
-      save(KEYS.posts, load(KEYS.posts, []).filter((p) => p.id !== id));
-      renderPosts(true);
-    };
-
-    function renderMembers() {
-      const members = load(KEYS.members, []);
-      $("members-list").innerHTML = members.length ? members.map((m) => `
-        <div class="member">
-          <div><strong>${m.username}</strong> <span style="color:var(--muted)">(${m.phone || "ስልክ የለም"})</span><br><small>${m.email}</small></div>
-          <span class="badge ${m.role === "admin" ? "admin" : ""}">${m.role.toUpperCase()}</span>
-        </div>
-      `).join("") : "<p>ገና የተመዘገበ የለም።</p>";
-    }
-
-    function renderApp() {
-      const session = load(KEYS.session, null);
-      if (!session) return;
-      ensureSeedPosts();
-      $("auth-view").classList.add("hidden");
-      $("app-view").classList.remove("hidden");
-      const isAdmin = session.role === "admin";
-      $("role-badge").textContent = isAdmin ? "ADMIN" : "USER";
-      $("role-badge").className = isAdmin ? "badge admin" : "badge";
-      $("welcome-title").textContent = "ሰላም " + session.username;
-      $("user-meta").textContent = (session.phone ? session.phone + " • " : "") + session.email;
-      $("tab-admin").classList.toggle("hidden", !isAdmin);
-      renderPosts(isAdmin);
-      renderMembers();
-      switchTab("feed");
-    }
-
-    renderApp();
   </script>
 </body>
 </html>
